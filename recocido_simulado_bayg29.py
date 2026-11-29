@@ -348,43 +348,68 @@ def verificar_y_mostrar_resultado(
 # =============================================================================
 # PUNTO DE ENTRADA
 # =============================================================================
+def validar_parametros(cfg: dict) -> None:
+    """Verifica que los parámetros numéricos estén en rangos válidos."""
+    if cfg["t_inicial"] <= 0:
+        raise ValueError("t_inicial debe ser mayor que 0.")
+    if cfg["t_minima"] <= 0:
+        raise ValueError("t_minima debe ser mayor que 0.")
+    if not (0 < cfg["alpha"] < 1):
+        raise ValueError("alpha debe estar estrictamente entre 0 y 1 (ej. 0.99).")
+    if cfg["iteraciones_por_temp"] <= 0:
+        raise ValueError("iteraciones_por_temp debe ser un entero positivo.")
+    if not (0 <= cfg["prob_2opt"] <= 1):
+        raise ValueError("prob_2opt debe estar entre 0.0 y 1.0.")
+
+
 if __name__ == "__main__":
-    directorio_base = obtener_directorio_base()
-    ruta_parametros = directorio_base / "parametros.json"
-    cfg = cargar_parametros(ruta_parametros)
+    try:
+        directorio_base = obtener_directorio_base()
+        ruta_parametros = directorio_base / "parametros.json"
+        cfg = cargar_parametros(ruta_parametros)
+        validar_parametros(cfg)
 
-    if cfg.get("semilla") is not None:
-        random.seed(cfg["semilla"])
+        if cfg.get("semilla") is not None:
+            random.seed(cfg["semilla"])
 
-    ruta_tsp = directorio_base / cfg["archivo_instancia"]
-    nombre_instancia, matriz_distancias = cargar_instancia_tsp(ruta_tsp)
+        ruta_tsp = directorio_base / cfg["archivo_instancia"]
+        nombre_instancia, matriz_distancias = cargar_instancia_tsp(ruta_tsp)
 
-    print(f"Parámetros cargados desde: {ruta_parametros.name}")
-    print(f"Instancia cargada        : {nombre_instancia} ({len(matriz_distancias)} ciudades)")
-    print(
-        f"Comprobación de matriz   -> d(1,2)={matriz_distancias[0][1]}, "
-        f"d(2,1)={matriz_distancias[1][0]}, "
-        f"d(28,29)={matriz_distancias[27][28]}\n"
-    )
+        print(f"Parámetros cargados desde: {ruta_parametros.name}")
+        print(f"Instancia cargada        : {nombre_instancia} ({len(matriz_distancias)} ciudades)")
+        print(
+            f"Comprobación de matriz   -> d(1,2)={matriz_distancias[0][1]}, "
+            f"d(2,1)={matriz_distancias[1][0]}, "
+            f"d(28,29)={matriz_distancias[27][28]}\n"
+        )
 
-    resultado_sa = recocido_simulado(
-        matriz=matriz_distancias,
-        t_inicial=cfg["t_inicial"],
-        t_minima=cfg["t_minima"],
-        alpha=cfg["alpha"],
-        iteraciones_por_temp=cfg["iteraciones_por_temp"],
-        prob_2opt=cfg["prob_2opt"],
-        mostrar_traza_detallada=cfg["mostrar_traza_detallada"],
-        frecuencia_tabla=cfg["frecuencia_tabla"],
-    )
+        resultado_sa = recocido_simulado(
+            matriz=matriz_distancias,
+            t_inicial=cfg["t_inicial"],
+            t_minima=cfg["t_minima"],
+            alpha=cfg["alpha"],
+            iteraciones_por_temp=cfg["iteraciones_por_temp"],
+            prob_2opt=cfg["prob_2opt"],
+            mostrar_traza_detallada=cfg["mostrar_traza_detallada"],
+            frecuencia_tabla=cfg["frecuencia_tabla"],
+        )
 
-    verificar_y_mostrar_resultado(
-        nombre=nombre_instancia,
-        matriz=matriz_distancias,
-        resultado=resultado_sa,
-        optimo_conocido=cfg["optimo_conocido"],
-    )
-
-    # Evitar que la ventana de consola se cierre al dar doble clic en el .exe
-    if getattr(sys, "frozen", False):
-        input("\nPresiona Enter para salir...")
+        verificar_y_mostrar_resultado(
+            nombre=nombre_instancia,
+            matriz=matriz_distancias,
+            resultado=resultado_sa,
+            optimo_conocido=cfg["optimo_conocido"],
+        )
+    except Exception as error:
+        print("\n" + "=" * 86)
+        print("ERROR DURANTE LA EJECUCIÓN")
+        print("=" * 86)
+        print(f"{type(error).__name__}: {error}")
+        print(
+            "\nVerifica que 'parametros.json' y el archivo '.tsp' estén en la misma "
+            "carpeta y tengan un formato válido."
+        )
+    finally:
+        # Mantener abierta la consola del .exe tanto si terminó bien como si hubo error
+        if getattr(sys, "frozen", False):
+            input("\nPresiona Enter para salir...")
