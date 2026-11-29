@@ -1,0 +1,12 @@
+{
+  "archivo_instancia": "bayg29.tsp",
+  "optimo_conocido": 1610,
+  "t_inicial": 1000.0,
+  "t_minima": 0.01,
+  "alpha": 0.99,
+  "iteraciones_por_temp": 300,
+  "prob_2opt": 0.8,
+  "semilla": 42,
+  "mostrar_traza_detallada": 8,
+  "frecuencia_tabla": 40
+}
